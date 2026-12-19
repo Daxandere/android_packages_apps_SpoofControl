@@ -1,0 +1,5 @@
+<!-- Copyright (C) 2026 The LineageOS Project -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <style name="Theme.SpoofControl" parent="Theme.SubSettingsBase" />
+</resources>

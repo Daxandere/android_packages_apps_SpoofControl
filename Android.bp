@@ -1,0 +1,29 @@
+// Copyright (C) 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "SpoofControl",
+    defaults: ["SettingsLibDefaults"],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    privileged: true,
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    static_libs: [
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "SettingsLibSettingsTheme",
+        "androidx.preference_preference",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-org.lineageos.amethyst.spoofcontrol.xml",
+    src: "etc/permissions/privapp-permissions-org.lineageos.amethyst.spoofcontrol.xml",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+}

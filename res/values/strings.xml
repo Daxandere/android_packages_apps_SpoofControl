@@ -1,0 +1,27 @@
+<!-- Copyright (C) 2026 The LineageOS Project -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Device identity</string>
+    <string name="app_summary">Emulate profiles for apps and games</string>
+    <string name="photos_label">Google Photos (Pixel XL profile)</string>
+    <string name="loading">Loading profile status…</string>
+    <string name="status_ready">Profile status loaded.</string>
+    <string name="profile_missing">Google Photos profile is unavailable.</string>
+    <string name="service_unavailable">Native spoof service is unavailable.</string>
+    <string name="update_failed">The profile change was rejected.</string>
+    <string name="operation_error">Could not update profile: %1$s</string>
+    <string name="restart_notice">Google Photos will restart for this change to take effect.</string>
+    <string name="category_profiles">Device profiles</string>
+    <string name="open_photos">Open Google Photos</string>
+    <string name="open_photos_summary">Launch Google Photos to verify the active profile</string>
+    <string name="photos_missing">Google Photos is not available.</string>
+    <string name="photos_unavailable">Google Photos cannot be opened on this device.</string>
+    <string name="disable_game_default_frame_rate_title">Disable default frame rate for games</string>
+    <string name="disable_game_default_frame_rate_summary">Disable limiting the maximum frame rate for games at 120 Hz.</string>
+    <string name="game_props_category">Game props</string>
+    <string name="game_props_label">Unlock higher FPS in games</string>
+    <string name="game_props_summary">Spoofs device as ROG Phone/flagship in supported titles (COD Mobile, PUBG, Brawl Stars).</string>
+    <string name="google_features_category">Google features</string>
+    <string name="google_features_label">Pixel features for Google apps</string>
+    <string name="google_features_summary">Enables model-locked features in Google Recorder, Keep, and Lens.</string>
+</resources>

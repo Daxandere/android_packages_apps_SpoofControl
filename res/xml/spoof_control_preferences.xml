@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="@string/category_profiles">
+        <SwitchPreferenceCompat
+            android:key="photos_profile"
+            android:title="@string/photos_label"
+            android:summary="@string/loading"
+            android:persistent="false" />
+        <Preference
+            android:key="open_photos"
+            android:title="@string/open_photos"
+            android:summary="@string/open_photos_summary" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/game_props_category">
+        <SwitchPreferenceCompat android:key="game_props" android:title="@string/game_props_label"
+            android:summary="@string/game_props_summary" android:persistent="false" />
+        <SwitchPreferenceCompat android:key="disable_game_default_frame_rate"
+            android:title="@string/disable_game_default_frame_rate_title"
+            android:summary="@string/disable_game_default_frame_rate_summary"
+            android:persistent="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/google_features_category">
+        <SwitchPreferenceCompat android:key="google_features" android:title="@string/google_features_label"
+            android:summary="@string/google_features_summary" android:persistent="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

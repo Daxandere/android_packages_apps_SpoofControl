@@ -1,0 +1,27 @@
+<!-- Copyright (C) 2026 The LineageOS Project -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Identidad del dispositivo</string>
+    <string name="app_summary">Emular perfiles en apps y juegos</string>
+    <string name="photos_label">Google Fotos (perfil Pixel XL)</string>
+    <string name="loading">Cargando estado del perfil…</string>
+    <string name="status_ready">Estado del perfil cargado.</string>
+    <string name="profile_missing">El perfil de Google Fotos no está disponible.</string>
+    <string name="service_unavailable">El servicio de suplantación nativa no está disponible.</string>
+    <string name="update_failed">No se aceptó el cambio del perfil.</string>
+    <string name="operation_error">No se pudo actualizar el perfil: %1$s</string>
+    <string name="restart_notice">Google Fotos se reiniciará para aplicar este cambio.</string>
+    <string name="category_profiles">Perfiles del dispositivo</string>
+    <string name="open_photos">Abrir Google Fotos</string>
+    <string name="open_photos_summary">Abrir Google Fotos para comprobar el perfil activo</string>
+    <string name="photos_missing">Google Fotos no está disponible.</string>
+    <string name="photos_unavailable">No se puede abrir Google Fotos en este dispositivo.</string>
+    <string name="disable_game_default_frame_rate_title">Inhabilitar velocidad de fotogramas predeterminada para juegos</string>
+    <string name="disable_game_default_frame_rate_summary">Inhabilita el límite máximo de velocidad de fotogramas de los juegos de 120 Hz.</string>
+    <string name="game_props_category">Propiedades para juegos</string>
+    <string name="game_props_label">Desbloquear más FPS en juegos</string>
+    <string name="game_props_summary">Suplanta el dispositivo como ROG Phone/flagship en títulos compatibles (COD Mobile, PUBG, Brawl Stars).</string>
+    <string name="google_features_category">Funciones de Google</string>
+    <string name="google_features_label">Funciones Pixel para apps de Google</string>
+    <string name="google_features_summary">Activa funciones limitadas por modelo en Grabadora de Google, Keep y Lens.</string>
+</resources>

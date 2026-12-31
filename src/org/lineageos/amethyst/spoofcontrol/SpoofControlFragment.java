@@ -46,13 +46,39 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
     private boolean mUpdating;
     private boolean mClosing;
     private boolean mFirstRefreshApplied;
+    private RecyclerView.ItemAnimator mOriginalItemAnimator;
     private long mRequest;
-    private final Runnable mRevealListRunnable = () -> {
+    private final Runnable mRevealFrame2Runnable = () -> {
         if (!isAdded() || mClosing || getView() == null) return;
         RecyclerView listView = getListView();
         if (listView != null) {
             listView.jumpDrawablesToCurrentState();
             listView.setAlpha(1f);
+            if (mOriginalItemAnimator != null) {
+                listView.setItemAnimator(mOriginalItemAnimator);
+                mOriginalItemAnimator = null;
+            }
+        }
+    };
+    private final Runnable mRevealFrame1Runnable = () -> {
+        if (!isAdded() || mClosing || getView() == null) return;
+        RecyclerView listView = getListView();
+        if (listView != null) {
+            listView.postOnAnimation(mRevealFrame2Runnable);
+        }
+    };
+    private final Runnable mRevealListRunnable = () -> {
+        if (!isAdded() || mClosing || getView() == null) return;
+        RecyclerView listView = getListView();
+        if (listView != null) {
+            listView.removeCallbacks(mRevealFrame1Runnable);
+            listView.removeCallbacks(mRevealFrame2Runnable);
+            listView.jumpDrawablesToCurrentState();
+            listView.setAlpha(1f);
+            if (mOriginalItemAnimator != null) {
+                listView.setItemAnimator(mOriginalItemAnimator);
+                mOriginalItemAnimator = null;
+            }
         }
     };
     private static final String GAME_DEFAULT_FRAME_RATE_DISABLED_PROP =
@@ -132,8 +158,10 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
         mFirstRefreshApplied = false;
         RecyclerView listView = getListView();
         if (listView != null) {
+            mOriginalItemAnimator = listView.getItemAnimator();
+            listView.setItemAnimator(null);
             listView.setAlpha(0f);
-            listView.postDelayed(mRevealListRunnable, 180L);
+            listView.postDelayed(mRevealListRunnable, 400L);
         }
     }
 
@@ -143,9 +171,16 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
             RecyclerView listView = getListView();
             if (listView != null) {
                 listView.removeCallbacks(mRevealListRunnable);
+                listView.removeCallbacks(mRevealFrame1Runnable);
+                listView.removeCallbacks(mRevealFrame2Runnable);
                 listView.setAlpha(1f);
+                if (mOriginalItemAnimator != null) {
+                    listView.setItemAnimator(mOriginalItemAnimator);
+                    mOriginalItemAnimator = null;
+                }
             }
         }
+        mOriginalItemAnimator = null;
         super.onDestroyView();
     }
 
@@ -358,12 +393,13 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
     }
 
     private void revealListView() {
-        if (getView() == null) return;
+        if (!isAdded() || mClosing || getView() == null) return;
         RecyclerView listView = getListView();
         if (listView != null) {
             listView.removeCallbacks(mRevealListRunnable);
-            listView.jumpDrawablesToCurrentState();
-            listView.setAlpha(1f);
+            listView.removeCallbacks(mRevealFrame1Runnable);
+            listView.removeCallbacks(mRevealFrame2Runnable);
+            listView.postOnAnimation(mRevealFrame1Runnable);
         }
     }
 

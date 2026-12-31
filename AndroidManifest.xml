@@ -4,6 +4,7 @@
     package="org.lineageos.amethyst.spoofcontrol">
     <uses-permission android:name="com.android.internal.spoof.permission.MANAGE_NATIVE_SPOOF" />
     <uses-permission android:name="android.permission.MANAGE_GAME_MODE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <queries>
         <package android:name="com.google.android.apps.photos" />
     </queries>
@@ -22,5 +23,14 @@
             <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_device_identity" />
             <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
         </activity>
+        <receiver
+            android:name=".BootCompletedReceiver"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

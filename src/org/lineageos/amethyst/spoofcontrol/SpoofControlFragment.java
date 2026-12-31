@@ -3,6 +3,7 @@
  */
 package org.lineageos.amethyst.spoofcontrol;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -10,6 +11,7 @@ import android.app.IGameManagerService;
 import android.os.ServiceManager;
 import android.os.SystemProperties;
 import android.util.Log;
+import android.view.View;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -29,6 +31,8 @@ import java.util.concurrent.Executors;
 
 public class SpoofControlFragment extends PreferenceFragmentCompat {
     private static final String TAG = "SpoofControl";
+    static final String PREFS_NAME = "spoof_control_prefs";
+    static final String KEY_DISABLE_GAME_DEFAULT_FRAME_RATE = "disable_game_default_frame_rate";
     private static final String PHOTOS_PKG = "com.google.android.apps.photos";
     private static final String PHOTOS_PROFILE = "pixel_xl";
     private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
@@ -41,7 +45,16 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
     private Executor mMainExecutor;
     private boolean mUpdating;
     private boolean mClosing;
+    private boolean mFirstRefreshApplied;
     private long mRequest;
+    private final Runnable mRevealListRunnable = () -> {
+        if (!isAdded() || mClosing || getView() == null) return;
+        RecyclerView listView = getListView();
+        if (listView != null) {
+            listView.jumpDrawablesToCurrentState();
+            listView.setAlpha(1f);
+        }
+    };
     private static final String GAME_DEFAULT_FRAME_RATE_DISABLED_PROP =
             "debug.graphics.game_default_frame_rate.disabled";
     private final Runnable mGameFrameRatePropertyCallback = () -> {
@@ -76,11 +89,17 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
         bindGroup(mGoogleFeatures, "google_features");
         mDisableGameDefaultFrameRate.setOnPreferenceChangeListener((preference, value) -> {
             if (mClosing) return false;
+            boolean disabled = (Boolean) value;
             IGameManagerService gameManager = IGameManagerService.Stub.asInterface(
-                    ServiceManager.getService(android.content.Context.GAME_SERVICE));
+                    ServiceManager.getService(Context.GAME_SERVICE));
             if (gameManager == null) return false;
             try {
-                gameManager.toggleGameDefaultFrameRate(!(Boolean) value);
+                gameManager.toggleGameDefaultFrameRate(!disabled);
+                requireContext().createDeviceProtectedStorageContext()
+                        .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(KEY_DISABLE_GAME_DEFAULT_FRAME_RATE, disabled)
+                        .apply();
                 mDisableGameDefaultFrameRate.setChecked(
                         SystemProperties.getBoolean(GAME_DEFAULT_FRAME_RATE_DISABLED_PROP, false));
             } catch (android.os.RemoteException e) {
@@ -104,6 +123,30 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
             return true;
         });
         refreshPhotosVisibility();
+        refreshGameDefaultFrameRate();
+    }
+
+    @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        mFirstRefreshApplied = false;
+        RecyclerView listView = getListView();
+        if (listView != null) {
+            listView.setAlpha(0f);
+            listView.postDelayed(mRevealListRunnable, 180L);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (getView() != null) {
+            RecyclerView listView = getListView();
+            if (listView != null) {
+                listView.removeCallbacks(mRevealListRunnable);
+                listView.setAlpha(1f);
+            }
+        }
+        super.onDestroyView();
     }
 
     @Override
@@ -167,10 +210,12 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
 
     private void refresh() {
         final long request = ++mRequest;
-        mSwitch.setEnabled(false);
-        mGameProps.setEnabled(false);
-        mGoogleFeatures.setEnabled(false);
-        mSwitch.setSummary(R.string.loading);
+        if (mFirstRefreshApplied) {
+            mSwitch.setEnabled(false);
+            mGameProps.setEnabled(false);
+            mGoogleFeatures.setEnabled(false);
+            mSwitch.setSummary(R.string.loading);
+        }
         mExecutor.execute(() -> {
             try {
                 List<SpoofProfile> profiles = service().getAdminState();
@@ -196,6 +241,10 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
                     setChecked(value);
                     mSwitch.setSummary(profileFound ? R.string.status_ready : R.string.profile_missing);
                     mSwitch.setEnabled(profileFound);
+                    if (!mFirstRefreshApplied) {
+                        mFirstRefreshApplied = true;
+                        revealListView();
+                    }
                 });
             } catch (Exception | LinkageError e) {
                 fail(request, e);
@@ -301,7 +350,21 @@ public class SpoofControlFragment extends PreferenceFragmentCompat {
             mSwitch.setSummary(getString(R.string.operation_error,
                     error.getMessage() == null ? error.getClass().getSimpleName()
                             : error.getMessage()));
+            if (!mFirstRefreshApplied) {
+                mFirstRefreshApplied = true;
+                revealListView();
+            }
         });
+    }
+
+    private void revealListView() {
+        if (getView() == null) return;
+        RecyclerView listView = getListView();
+        if (listView != null) {
+            listView.removeCallbacks(mRevealListRunnable);
+            listView.jumpDrawablesToCurrentState();
+            listView.setAlpha(1f);
+        }
     }
 
     private void post(long request, Runnable update) {
